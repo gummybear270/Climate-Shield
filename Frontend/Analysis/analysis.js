@@ -8,6 +8,7 @@ const API_URL =
 let mapInstance = null;
 let weatherChartInstance = null;
 let riskChartInstance = null;
+let crisisLayerGroup = null;
 
 // Expose active location data globally for the chatbot to access
 window.activeClimateReport = null;
@@ -416,7 +417,14 @@ async function getWeatherData() {
       });
     }
 
-    // Draw a circle centered around the risk scale
+    // Shared risk colour helper used by circle, pin, and crisis layer
+    function riskColor(score) {
+      if (score >= 0.7) return "#ef4444";
+      if (score >= 0.5) return "#f59e0b";
+      return "#22c55e";
+    }
+
+    // Draw a circle centred on the location, coloured by max risk
     const maxRisk = Math.max(
       data.risks.flood_risk,
       data.risks.heat_risk,
@@ -424,39 +432,56 @@ async function getWeatherData() {
       data.risks.cyclone_risk,
       data.risks.drought_risk,
     );
-    let circleColor = "#22c55e"; // green (safe)
-    if (maxRisk >= 0.7) {
-      circleColor = "#ef4444"; // red (danger)
-    } else if (maxRisk >= 0.5) {
-      circleColor = "#f59e0b"; // orange (warning)
-    }
+    const circleColor = riskColor(maxRisk);
 
     L.circle([lat, lon], {
       color: circleColor,
       fillColor: circleColor,
       fillOpacity: 0.15,
-      radius: 10000, // 10km radius
+      radius: 10000, // 10 km radius
     }).addTo(mapInstance);
 
-    const mapMarker = L.marker([lat, lon]).addTo(mapInstance);
-    mapMarker
-      .bindPopup(
-        `
-            <div style="min-width: 160px; font-family: sans-serif;">
-                <h4 style="margin: 0 0 5px 0; color: #fff;">${data.location.city}</h4>
-                <p style="margin: 0; font-size: 0.8rem; line-height: 1.4; color: #cbd5e1;">
-                    🌡️ Temp: ${data.weather.temperature} °C<br>
-                    🌊 Flood Risk: ${data.risks.flood_risk}<br>
-                    🔥 Heat Risk: ${data.risks.heat_risk}<br>
-                    🌲 Wildfire: ${data.risks.wildfire_risk}<br>
-                    🌀 Cyclone: ${data.risks.cyclone_risk}
-                </p>
-            </div>
-        `,
-      )
-      mapInstance.once("moveend", () => {
-        mapMarker.openPopup();
-      });
+    // Build alert list HTML for the popup
+    const alertsListHtml = (data.alerts || [])
+      .map((a) => `<li style="margin-bottom:3px;">${a}</li>`)
+      .join("");
+
+    // Coloured SVG teardrop divIcon — no external image asset needed
+    const pinColor = riskColor(maxRisk);
+    const pinIcon = L.divIcon({
+      className: "",
+      html: `<svg xmlns="http://www.w3.org/2000/svg" width="28" height="38" viewBox="0 0 28 38">
+               <path d="M14 0 C6.268 0 0 6.268 0 14 C0 24.5 14 38 14 38 C14 38 28 24.5 28 14 C28 6.268 21.732 0 14 0 Z"
+                     fill="${pinColor}" stroke="rgba(0,0,0,0.35)" stroke-width="1.5"/>
+               <circle cx="14" cy="14" r="5" fill="white" opacity="0.85"/>
+             </svg>`,
+      iconSize: [28, 38],
+      iconAnchor: [14, 38],
+      popupAnchor: [0, -40],
+    });
+
+    const mapMarker = L.marker([lat, lon], { icon: pinIcon }).addTo(mapInstance);
+    mapMarker.bindPopup(
+      `<div style="min-width:180px;font-family:sans-serif;">
+         <h4 style="margin:0 0 6px 0;color:#fff;">${data.location.city}</h4>
+         <p style="margin:0 0 6px 0;font-size:0.8rem;line-height:1.5;color:#cbd5e1;">
+           🌡️ Temp: ${data.weather.temperature} °C<br>
+           🌊 Flood Risk: ${data.risks.flood_risk}<br>
+           🔥 Heat Risk: ${data.risks.heat_risk}<br>
+           🌲 Wildfire: ${data.risks.wildfire_risk}<br>
+           🌀 Cyclone: ${data.risks.cyclone_risk}
+         </p>
+         <ul style="margin:0;padding-left:16px;font-size:0.78rem;color:#fde68a;line-height:1.6;">
+           ${alertsListHtml}
+         </ul>
+       </div>`,
+    );
+    mapInstance.once("moveend", () => {
+      mapMarker.openPopup();
+    });
+
+    // Render nearby historical searches as small coloured dots
+    loadCrisisLayer(lat, lon, riskColor);
 
     // Render 5-Day Forecast
     const forecastContainer = document.getElementById(
@@ -1125,3 +1150,71 @@ document.addEventListener("DOMContentLoaded", () => {
 }
 
 // Theme toggle logic is handled globally by theme.js
+
+// =========================================================
+// CRISIS LAYER — recent searches from /recent-alerts
+// =========================================================
+
+async function loadCrisisLayer(currentLat, currentLon, riskColor) {
+  // Clear any previous crisis layer group
+  if (crisisLayerGroup) {
+    mapInstance.removeLayer(crisisLayerGroup);
+    crisisLayerGroup = null;
+  }
+
+  try {
+    const baseUrl =
+      window.location.hostname === "127.0.0.1" ||
+      window.location.hostname === "localhost"
+        ? "http://127.0.0.1:5000"
+        : window.location.origin;
+
+    const response = await fetch(`${baseUrl}/recent-alerts`);
+    if (!response.ok) return;
+
+    const entries = await response.json();
+    if (!Array.isArray(entries) || entries.length === 0) return;
+
+    crisisLayerGroup = L.layerGroup().addTo(mapInstance);
+
+    entries.forEach((entry) => {
+      // Skip the location that was just searched (within ~0.01 degrees)
+      if (
+        Math.abs(entry.latitude  - currentLat) < 0.01 &&
+        Math.abs(entry.longitude - currentLon) < 0.01
+      ) {
+        return;
+      }
+
+      const color = riskColor(entry.max_risk);
+
+      // Format the timestamp for the popup
+      let timeLabel = entry.searched_at || "";
+      try {
+        timeLabel = new Date(entry.searched_at).toLocaleString();
+      } catch (_) { /* keep raw string */ }
+
+      const dot = L.circleMarker([entry.latitude, entry.longitude], {
+        radius: 6,
+        color: color,
+        fillColor: color,
+        fillOpacity: 0.75,
+        weight: 1.5,
+      });
+
+      dot.bindPopup(
+        `<div style="min-width:150px;font-family:sans-serif;">
+           <strong style="color:#fff;">${entry.city || "Unknown"}</strong><br>
+           <span style="font-size:0.8rem;color:#cbd5e1;">
+             Risk level: <b style="color:${color};">${entry.risk_level || "—"}</b><br>
+             ${timeLabel}
+           </span>
+         </div>`,
+      );
+
+      crisisLayerGroup.addLayer(dot);
+    });
+  } catch (err) {
+    console.warn("[crisis-layer] failed to load:", err);
+  }
+}

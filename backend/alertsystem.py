@@ -1,7 +1,10 @@
 import os
 import sys
+import json
+import threading
 import requests
 
+from datetime import datetime, timezone
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -106,6 +109,48 @@ HEAT_RISK_THRESHOLD      = 0.75
 WILDFIRE_RISK_THRESHOLD  = 0.65
 CYCLONE_RISK_THRESHOLD   = 0.60
 DROUGHT_RISK_THRESHOLD   = 0.70
+
+# =========================================================
+# RECENT ALERTS STORE
+# =========================================================
+
+RECENT_ALERTS_DIR  = os.path.join(BASE_DIR, "backend", "data")
+RECENT_ALERTS_FILE = os.path.join(RECENT_ALERTS_DIR, "recent_alerts.json")
+RECENT_ALERTS_MAX  = 25
+_alerts_lock       = threading.Lock()
+
+
+def _load_recent_alerts():
+    """Read JSON store; return [] on missing or invalid file."""
+    try:
+        with open(RECENT_ALERTS_FILE, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return []
+
+
+def _risk_level_from_score(score):
+    """Map a 0-1 risk score to a human-readable level string."""
+    if score >= 0.6:
+        return "high"
+    if score >= 0.3:
+        return "moderate"
+    return "low"
+
+
+def _record_recent_alert(entry):
+    """Append entry to the JSON store, cap at RECENT_ALERTS_MAX, write back.
+    Wrapped in try/except so it never raises and never blocks the response."""
+    try:
+        os.makedirs(RECENT_ALERTS_DIR, exist_ok=True)
+        with _alerts_lock:
+            alerts = _load_recent_alerts()
+            alerts.append(entry)
+            alerts = alerts[-RECENT_ALERTS_MAX:]
+            with open(RECENT_ALERTS_FILE, "w", encoding="utf-8") as f:
+                json.dump(alerts, f)
+    except Exception as exc:
+        print(f"[recent-alerts] write failed: {exc}")
 
 # =========================================================
 # GET LOCATION COORDINATES (Nominatim / OpenStreetMap)
@@ -402,6 +447,29 @@ def get_weather_insights():
             )
 
         # ----------------------------------------------------
+        # RECORD RECENT ALERT
+        # ----------------------------------------------------
+
+        overall_max_risk = max(
+            flood_risk_metric,
+            heat_risk_metric,
+            wildfire_risk_metric,
+            cyclone_risk_metric,
+            drought_risk_metric,
+        )
+
+        _record_recent_alert({
+            "city":        geo_data[0].get("name", city),
+            "state":       geo_data[0].get("state", state),
+            "country":     geo_data[0].get("country", country),
+            "latitude":    lat,
+            "longitude":   lon,
+            "max_risk":    round(overall_max_risk, 3),
+            "risk_level":  _risk_level_from_score(overall_max_risk),
+            "searched_at": datetime.now(timezone.utc).isoformat(),
+        })
+
+        # ----------------------------------------------------
         # FORECAST GENERATION
         # ----------------------------------------------------
 
@@ -490,6 +558,8 @@ def get_weather_insights():
 
             "success": True,
 
+            "fetched_at": datetime.now(timezone.utc).isoformat(),
+
             "location": {
                 "city": geo_data[0].get("name", city),
                 "state": geo_data[0].get("state", state),
@@ -532,6 +602,16 @@ def get_weather_insights():
         print("Weather Route Error:")
         print(str(general_err))
         return jsonify({"success": False, "message": "Internal server error."}), 500
+
+@app.route("/recent-alerts", methods=["GET"])
+def recent_alerts():
+    try:
+        alerts = _load_recent_alerts()
+        return jsonify(list(reversed(alerts)))
+    except Exception as exc:
+        print(f"[recent-alerts] read failed: {exc}")
+        return jsonify([])
+
 
 @app.route("/reverse-geocode", methods=["POST"])
 def reverse_geocode():
