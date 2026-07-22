@@ -93,6 +93,14 @@ def analysis_files(filename):
     )
 
 
+@app.route("/EmergencyKit/<path:filename>")
+def emergency_kit_files(filename):
+    return send_from_directory(
+        os.path.join(FRONTEND_DIR, "EmergencyKit"),
+        filename
+    )
+
+
 @app.route("/<path:filename>")
 def frontend_files(filename):
     return send_from_directory(

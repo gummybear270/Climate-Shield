@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stormline | Emergency Kit</title>
+
+  <link rel="stylesheet" href="kit.css" />
+  <script src="../theme.js"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+  <div class="page-shell">
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark">🌍</span>
+        <span>
+          <strong>Stormline</strong>
+          <small>Live climate risk analysis</small>
+        </span>
+      </a>
+
+      <div class="nav-links">
+        <a href="../index.html">Home</a>
+        <a href="../Analysis/analysis.html">Analysis</a>
+        <a href="kit.html" class="active">Emergency Kit</a>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button id="theme-toggle" class="theme-toggle" aria-label="Toggle light/dark mode">
+          <span id="theme-icon">☀️</span>
+        </button>
+        <a class="nav-cta" href="../Analysis/analysis.html">Analyze now</a>
+      </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="kit-hero">
+      <span class="eyebrow">Preparedness checklist</span>
+      <h1>Emergency Kit Checklist</h1>
+      <p>
+        Check off the supplies you have ready. Your progress is saved automatically in your browser —
+        nothing is sent to any server.
+      </p>
+    </section>
+
+    <!-- PROGRESS BAR -->
+    <div class="progress-wrapper glass-card" role="region" aria-label="Overall kit progress">
+      <div>
+        <div class="progress-text" id="progress-text">0% prepared</div>
+        <div class="progress-count" id="progress-count">0 / 0 items</div>
+      </div>
+      <div class="progress-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar">
+        <div class="progress-bar-fill" id="progress-fill"></div>
+      </div>
+      <button class="reset-btn" id="reset-btn" type="button">🗑 Reset all</button>
+    </div>
+
+    <!-- CATEGORIES GRID -->
+    <main>
+      <div class="categories-grid" id="categories-grid">
+        <!-- Populated by kit.js -->
+      </div>
+    </main>
+
+  </div>
+
+  <button id="scrollTopBtn" title="Back to Top" aria-label="Scroll to top">↑</button>
+
+  <script src="kit.js"></script>
+
+</body>
+
+</html>

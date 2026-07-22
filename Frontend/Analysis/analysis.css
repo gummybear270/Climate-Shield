@@ -1933,3 +1933,276 @@ a:focus-visible {
   border-radius: 50%;
   flex-shrink: 0;
 }
+
+/* =========================================================
+   TASK 2 — RISK LABEL COLORS
+   ========================================================= */
+
+.risk-label {
+  display: inline-block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-top: 6px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.risk-label.low {
+  color: #22c55e;
+  background: rgba(34, 197, 94, 0.12);
+  border: 1px solid rgba(34, 197, 94, 0.28);
+}
+
+.risk-label.moderate {
+  color: #f59e0b;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.28);
+}
+
+.risk-label.high {
+  color: #ef4444;
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.28);
+}
+
+.risk-label.critical {
+  color: #b91c1c;
+  background: rgba(185, 28, 28, 0.15);
+  border: 1px solid rgba(185, 28, 28, 0.35);
+}
+
+[data-theme="light"] .risk-label.low      { color: #16a34a; }
+[data-theme="light"] .risk-label.moderate { color: #b45309; }
+[data-theme="light"] .risk-label.high     { color: #dc2626; }
+[data-theme="light"] .risk-label.critical { color: #991b1b; }
+
+/* =========================================================
+   TASK 3 — LOADING SPINNER
+   ========================================================= */
+
+@keyframes cs-spin {
+  to { transform: rotate(360deg); }
+}
+
+.loading-spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(250, 204, 21, 0.3);
+  border-top-color: #facc15;
+  border-radius: 50%;
+  animation: cs-spin 0.75s linear infinite;
+  vertical-align: middle;
+  margin-right: 8px;
+  flex-shrink: 0;
+}
+
+[data-theme="light"] .loading-spinner {
+  border-color: rgba(146, 64, 14, 0.25);
+  border-top-color: #92400e;
+}
+
+/* =========================================================
+   TASK 1 — DATA SOURCES TRANSPARENCY PANEL
+   ========================================================= */
+
+.data-sources-panel {
+  margin-top: 28px;
+  border-top: 1px solid var(--border-color);
+  padding-top: 20px;
+}
+
+.data-sources-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  list-style: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--btn-bg);
+  border: 1px solid var(--border-color);
+  user-select: none;
+  transition: background 0.2s, color 0.2s;
+}
+
+.data-sources-summary::-webkit-details-marker { display: none; }
+
+.data-sources-summary:hover {
+  background: var(--btn-hover);
+  color: var(--text-primary);
+}
+
+details[open] .data-sources-chevron {
+  transform: rotate(180deg);
+}
+
+.data-sources-chevron {
+  display: inline-block;
+  font-size: 0.75rem;
+  transition: transform 0.2s ease;
+  color: var(--muted-2);
+}
+
+.data-sources-body {
+  padding: 18px 4px 4px;
+}
+
+.data-sources-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.data-source-item {
+  background: var(--btn-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 16px 18px;
+}
+
+.data-source-item h4 {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #7dd3fc;
+  margin-bottom: 8px;
+}
+
+[data-theme="light"] .data-source-item h4 {
+  color: #0369a1;
+}
+
+.data-source-item p {
+  font-size: 0.82rem;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.fetched-at-badge {
+  display: inline-block;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  color: #7dd3fc;
+  border-radius: 6px;
+  padding: 1px 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+[data-theme="light"] .fetched-at-badge {
+  color: #0369a1;
+  background: rgba(3, 105, 161, 0.08);
+  border-color: rgba(3, 105, 161, 0.2);
+}
+
+.formula-details {
+  margin-top: 10px;
+}
+
+.formula-details > summary {
+  cursor: pointer;
+  font-size: 0.8rem;
+  color: var(--accent);
+  font-weight: 600;
+  list-style: none;
+  display: inline-block;
+}
+
+.formula-details > summary::-webkit-details-marker { display: none; }
+
+.formula-list {
+  margin: 10px 0 8px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.formula-list li {
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.5;
+  font-family: "Courier New", monospace;
+}
+
+.formula-thresholds {
+  font-size: 0.75rem;
+  color: var(--muted-2);
+  margin-top: 6px;
+  font-style: italic;
+}
+
+/* =========================================================
+   TASK 5 — MOBILE FIXES (375–480px)
+   ========================================================= */
+
+@media (max-width: 480px) {
+  /* Navbar: prevent overflow on very narrow screens */
+  .navbar {
+    padding: 12px 14px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .nav-links {
+    gap: 8px;
+    font-size: 0.8rem;
+  }
+
+  /* Button group stacks vertically */
+  .button-group {
+    flex-direction: column;
+  }
+
+  /* Chatbot panel: full width, safe bottom margin */
+  .chatbot-panel {
+    right: 8px;
+    left: 8px;
+    width: auto;
+    bottom: 72px;
+  }
+
+  /* Analysis form padding reduced */
+  .glass-card {
+    padding: 18px 16px;
+  }
+
+  /* Risk grid: 1 col on very narrow */
+  .risk-grid-five {
+    grid-template-columns: 1fr;
+  }
+
+  /* Forecast: single column */
+  .forecast-cards-container {
+    grid-template-columns: 1fr;
+  }
+
+  /* Subscribe inputs: single column */
+  .subscribe-inputs {
+    grid-template-columns: 1fr;
+  }
+
+  /* Data sources grid: single column */
+  .data-sources-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Map wrapper minimum height */
+  .map-card-wrapper {
+    min-height: 260px;
+  }
+
+  /* Charts */
+  .charts-wrapper {
+    grid-template-columns: 1fr;
+  }
+
+  /* Alerts center */
+  .alerts-center-section {
+    grid-template-columns: 1fr;
+  }
+}

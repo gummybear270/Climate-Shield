@@ -1325,3 +1325,52 @@ body.light-mode .navbar {
   transform: translateY(-2px);
   box-shadow: 0 8px 20px rgba(14, 165, 233, 0.45);
 }
+
+/* =========================================================
+   TASK 4 — VISUAL HIERARCHY: results-card accent
+   ========================================================= */
+
+/* Stronger shadow + colored top accent bar on the results card
+   so it reads as primary content vs. the feature/capability cards */
+#results.results-card,
+.results-card {
+  box-shadow:
+    0 0 0 1px rgba(56, 189, 248, 0.18),
+    0 32px 72px rgba(0, 0, 0, 0.45);
+  border-color: rgba(56, 189, 248, 0.25) !important;
+  position: relative;
+  overflow: visible;
+}
+
+#results.results-card::before,
+.results-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #38bdf8, #22c55e, #f59e0b);
+  border-radius: 28px 28px 0 0;
+  pointer-events: none;
+}
+
+[data-theme="light"] #results.results-card,
+[data-theme="light"] .results-card {
+  box-shadow:
+    0 0 0 1px rgba(3, 105, 161, 0.15),
+    0 20px 48px rgba(0, 0, 0, 0.10);
+  border-color: rgba(3, 105, 161, 0.2) !important;
+}
+
+/* Feature cards — slightly more muted so results card stands out */
+.feature-card {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+/* Per-card icon accent variation via nth-child tint */
+.feature-card:nth-child(1) .feature-icon { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.22); }
+.feature-card:nth-child(2) .feature-icon { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.22); }
+.feature-card:nth-child(3) .feature-icon { background: rgba(239, 68, 68, 0.14);  border-color: rgba(239, 68, 68, 0.22); }
+.feature-card:nth-child(4) .feature-icon { background: rgba(34, 197, 94, 0.14);  border-color: rgba(34, 197, 94, 0.22); }
+.feature-card:nth-child(5) .feature-icon { background: rgba(168, 85, 247, 0.14); border-color: rgba(168, 85, 247, 0.22); }

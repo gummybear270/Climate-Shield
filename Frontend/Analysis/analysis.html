@@ -7,7 +7,7 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0" />
 
-    <title>Climate Shield | Analysis</title>
+    <title>Stormline | Analysis</title>
 
     <link rel="stylesheet"
           href="analysis.css" />
@@ -48,7 +48,7 @@
             <a class="brand" href="../index.html">
                 <span class="brand-mark">🌍</span>
                 <span>
-                    <strong>Climate Shield</strong>
+                    <strong>Stormline</strong>
                     <small>Live climate risk analysis</small>
                 </span>
             </a>
@@ -57,6 +57,7 @@
     <a href="../index.html">Home</a>
     <a href="#analysis-form">Analysis</a>
     <a href="#results">Results</a>
+    <a href="../EmergencyKit/kit.html">Emergency Kit</a>
 </div>
 
         <div id="theme-button">
@@ -175,6 +176,7 @@
 
 </div>
                     <div id="loading" class="loading hidden">
+                        <span class="loading-spinner" aria-hidden="true"></span>
                         Analyzing live weather data...
                     </div>
 
@@ -334,6 +336,41 @@
                         </div>
                     </div>
 
+                    <!-- Data Sources Transparency Panel -->
+                    <details id="data-sources-panel" class="data-sources-panel">
+                        <summary class="data-sources-summary">
+                            <span>🔍 Data Sources &amp; Methodology</span>
+                            <span class="data-sources-chevron">▼</span>
+                        </summary>
+                        <div class="data-sources-body">
+                            <div class="data-sources-grid">
+                                <div class="data-source-item">
+                                    <h4>🌦 Weather Data</h4>
+                                    <p>Live conditions fetched from <strong>OpenWeatherMap API</strong> (current weather + 5-day forecast). Data retrieved at: <span id="fetched-at-display" class="fetched-at-badge">—</span></p>
+                                </div>
+                                <div class="data-source-item">
+                                    <h4>⚠ Risk Score Formulas</h4>
+                                    <p>Scores are calculated locally on the server — no third-party risk model is used.</p>
+                                    <details class="formula-details">
+                                        <summary>Show formulas</summary>
+                                        <ul class="formula-list">
+                                            <li><strong>Flood</strong> = min(1, (rainfall×0.6 + humidity×0.3 + wind×0.1) / 100)</li>
+                                            <li><strong>Heat</strong> = min(1, (max(temp−25,0)×2 + humidity×0.3) / 100)</li>
+                                            <li><strong>Wildfire</strong> = min(1, (max(temp−32,0)×1.5 + (100−humidity)×0.5 + wind×0.2) / 100)</li>
+                                            <li><strong>Cyclone</strong> = min(1, (wind×1.5 + rainfall×0.5) / 100)</li>
+                                            <li><strong>Drought</strong> = min(1, (max(temp−28,0) + (100−humidity)) / 100)</li>
+                                        </ul>
+                                        <p class="formula-thresholds">Alert thresholds: Flood ≥ 0.65 · Heat ≥ 0.75 · Wildfire ≥ 0.65 · Cyclone ≥ 0.60 · Drought ≥ 0.70</p>
+                                    </details>
+                                </div>
+                                <div class="data-source-item">
+                                    <h4>🤖 StormlineBot</h4>
+                                    <p>Rule-based keyword matching — not a live AI model. Responses are pre-authored safety guidance, not generated text.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </details>
+
                     <!-- Mock Emergency Alert Subscription and Dispatch Center -->
                     <div class="alerts-center-section">
                         <div class="subscription-card">
@@ -358,7 +395,7 @@
                         </div>
 
                         <div class="dispatch-logs-card">
-                            <h3>🛡 Climate Shield Emergency Dispatch</h3>
+                            <h3>🛡 Stormline Emergency Dispatch</h3>
                             <p>Live alert logs processed for this region:</p>
                             <div class="dispatch-logs-box timeline" id="dispatch-logs-box">
     <div class="log-entry info">
@@ -418,7 +455,7 @@
             <div style="display:flex; align-items:center; gap:10px; margin-bottom:16px;">
               <span style="font-size:28px; line-height:1;">🌍</span>
               <div>
-                <div style="font-size:1.2rem; font-weight:800; color:#ffffff; letter-spacing:-0.01em; line-height:1;">Climate Shield</div>
+                <div style="font-size:1.2rem; font-weight:800; color:#ffffff; letter-spacing:-0.01em; line-height:1;">Stormline</div>
                 <div style="font-size:0.72rem; color:#64748b; letter-spacing:0.04em; margin-top:2px; text-transform:uppercase;">Climate Intelligence</div>
               </div>
             </div>
@@ -491,7 +528,7 @@
         <!-- copyright bar -->
         <div style="background:#111827; border-top:1px solid rgba(255,255,255,0.06); padding:14px 48px; display:flex; align-items:center; justify-content:center; border-radius:0 0 22px 22px;">
           <p style="font-size:0.75rem; color:#475569; margin:0; text-align:center;">
-            &copy; 2025 <strong style="color:#64748b; font-weight:600;">Climate Shield</strong>
+            &copy; 2025 <strong style="color:#64748b; font-weight:600;">Stormline</strong>
             &nbsp;&middot;&nbsp; MIT License
             &nbsp;&middot;&nbsp; SSoC 2026
             &nbsp;&middot;&nbsp; Made with &#9829; by The Tech Guardians
@@ -524,21 +561,21 @@
 
       </footer>
 
-        <button id="chatbot-toggle" class="chatbot-toggle" type="button" aria-controls="chatbot-panel" aria-expanded="false" aria-label="Open ClimateBot" title="Open ClimateBot">
+        <button id="chatbot-toggle" class="chatbot-toggle" type="button" aria-controls="chatbot-panel" aria-expanded="false" aria-label="Open StormlineBot" title="Open StormlineBot">
             🤖
         </button>
 
-        <section id="chatbot-panel" class="chatbot-panel hidden" aria-label="ClimateBot chat panel">
+        <section id="chatbot-panel" class="chatbot-panel hidden" aria-label="StormlineBot chat panel">
             <div class="chatbot-header">
                 <div>
-                    <strong>ClimateBot Assistant</strong>
+                    <strong>StormlineBot Assistant</strong>
                     <small>Ask about floods, heatwaves, cyclones, and climate change.</small>
                 </div>
                 <button id="chatbot-close" class="chatbot-close" type="button" aria-label="Close chatbot">✕</button>
             </div>
 
             <div id="chatbot-messages" class="chatbot-messages">
-                <div class="chatbot-message bot-message">Hello, I am ClimateBot. Ask me any climate safety question.</div>
+                <div class="chatbot-message bot-message">Hello, I am StormlineBot. Ask me any climate safety question.</div>
             </div>
 
             <form id="chatbot-form" class="chatbot-form">
