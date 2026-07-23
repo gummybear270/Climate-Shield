@@ -6,10 +6,10 @@ from flask import Flask, jsonify, request
 from flask_cors import CORS
 
 # ==========================================
-# CLIMATE SHIELD AI CHATBOT
+# STORMLINE AI CHATBOT
 # ==========================================
 
-BOT_NAME = "ClimateBot"
+BOT_NAME = "StormlineBot"
 
 conversation_memory = []
 
@@ -231,9 +231,9 @@ def generate_response(user_input, context_summary=""):
 
         return random.choice([
 
-            "Hello 👋 I'm ClimateBot.",
+            "Hello 👋 I'm StormlineBot.",
             "Hi. How can I help you today?",
-            "Greetings from Climate Shield 🌍"
+            "Greetings from Stormline 🌍"
         ])
 
     if "how are you" in user_words:
@@ -363,7 +363,7 @@ def generate_response(user_input, context_summary=""):
 def main():
 
     print("\n====================================")
-    print("        CLIMATE SHIELD AI")
+    print("        STORMLINE AI")
     print("====================================")
 
     print("\nType 'exit' to close chatbot.\n")
@@ -563,7 +563,7 @@ def run_api_server(host="127.0.0.1", port=5001):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
-        description="Climate Shield chatbot runner"
+        description="Stormline chatbot runner"
     )
     parser.add_argument(
         "--mode",

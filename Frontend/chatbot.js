@@ -126,7 +126,7 @@ document.addEventListener('DOMContentLoaded', () => {
         chip.textContent = item.label;
         
         //Issue #67: Accessibility improvement: Tell screen readers what clicking this chip does
-        chip.setAttribute('aria-label', `Ask ClimateBot about ${item.label.split(' ').slice(1).join(' ')}`);
+        chip.setAttribute('aria-label', `Ask StormlineBot about ${item.label.split(' ').slice(1).join(' ')}`);
         
         chip.style.background = 'rgba(255, 255, 255, 0.08)';
         chip.style.border = '1px solid rgba(255, 255, 255, 0.12)';
@@ -201,7 +201,7 @@ document.addEventListener('DOMContentLoaded', () => {
         appendChatMessage(messages, message, 'user', true);
         input.value = '';
 
-        setChatStatus(status, 'ClimateBot is thinking...');
+        setChatStatus(status, 'StormlineBot is thinking...');
 
         // Local Context Interception
         const lowerMsg = message.toLowerCase();

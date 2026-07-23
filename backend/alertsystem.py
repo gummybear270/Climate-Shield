@@ -1,11 +1,12 @@
 import os
 import sys
 import json
-import threading
 import requests
 
 from datetime import datetime, timezone
 from dotenv import load_dotenv
+
+import redis as redis_lib
 
 load_dotenv()
 
@@ -93,6 +94,14 @@ def analysis_files(filename):
     )
 
 
+@app.route("/EmergencyKit/<path:filename>")
+def emergency_kit_files(filename):
+    return send_from_directory(
+        os.path.join(FRONTEND_DIR, "EmergencyKit"),
+        filename
+    )
+
+
 @app.route("/<path:filename>")
 def frontend_files(filename):
     return send_from_directory(
@@ -111,22 +120,28 @@ CYCLONE_RISK_THRESHOLD   = 0.60
 DROUGHT_RISK_THRESHOLD   = 0.70
 
 # =========================================================
-# RECENT ALERTS STORE
+# RECENT ALERTS STORE — Redis (Upstash)
+# =========================================================
+# Reads connection URL from KV_URL env var (set in .env locally,
+# and in the Vercel / Render dashboard for production).
+# All operations fail-safe: never raises, never blocks a response.
 # =========================================================
 
-RECENT_ALERTS_DIR  = os.path.join(BASE_DIR, "backend", "data")
-RECENT_ALERTS_FILE = os.path.join(RECENT_ALERTS_DIR, "recent_alerts.json")
-RECENT_ALERTS_MAX  = 25
-_alerts_lock       = threading.Lock()
+RECENT_ALERTS_MAX = 25
+_REDIS_KEY        = "stormline:recent_alerts"   # single sorted-set key
 
 
-def _load_recent_alerts():
-    """Read JSON store; return [] on missing or invalid file."""
+def _get_redis():
+    """Return a Redis client, or None if KV_URL is not set."""
+    url = os.environ.get("KV_URL")
+    if not url:
+        return None
     try:
-        with open(RECENT_ALERTS_FILE, "r", encoding="utf-8") as f:
-            return json.load(f)
-    except (FileNotFoundError, json.JSONDecodeError):
-        return []
+        client = redis_lib.from_url(url, decode_responses=True)
+        return client
+    except Exception as exc:
+        print(f"[redis] connection failed: {exc}")
+        return None
 
 
 def _risk_level_from_score(score):
@@ -139,18 +154,42 @@ def _risk_level_from_score(score):
 
 
 def _record_recent_alert(entry):
-    """Append entry to the JSON store, cap at RECENT_ALERTS_MAX, write back.
-    Wrapped in try/except so it never raises and never blocks the response."""
+    """Push entry to Redis sorted set, keyed by UTC timestamp score.
+    Caps at RECENT_ALERTS_MAX entries. Fails silently on any error."""
     try:
-        os.makedirs(RECENT_ALERTS_DIR, exist_ok=True)
-        with _alerts_lock:
-            alerts = _load_recent_alerts()
-            alerts.append(entry)
-            alerts = alerts[-RECENT_ALERTS_MAX:]
-            with open(RECENT_ALERTS_FILE, "w", encoding="utf-8") as f:
-                json.dump(alerts, f)
+        client = _get_redis()
+        if client is None:
+            return
+
+        score    = datetime.now(timezone.utc).timestamp()
+        payload  = json.dumps(entry)
+
+        pipe = client.pipeline()
+        # Add new entry with timestamp as score
+        pipe.zadd(_REDIS_KEY, {payload: score})
+        # Trim to keep only the newest RECENT_ALERTS_MAX entries
+        pipe.zremrangebyrank(_REDIS_KEY, 0, -(RECENT_ALERTS_MAX + 1))
+        # Refresh TTL on each write — 24 hours
+        pipe.expire(_REDIS_KEY, 86400)
+        pipe.execute()
     except Exception as exc:
         print(f"[recent-alerts] write failed: {exc}")
+
+
+def _load_recent_alerts():
+    """Return up to RECENT_ALERTS_MAX alerts, most recent first.
+    Falls back to [] on any error or if Redis is unavailable."""
+    try:
+        client = _get_redis()
+        if client is None:
+            return []
+
+        # zrevrange returns members from highest score (newest) to lowest
+        raw_items = client.zrevrange(_REDIS_KEY, 0, RECENT_ALERTS_MAX - 1)
+        return [json.loads(item) for item in raw_items]
+    except Exception as exc:
+        print(f"[recent-alerts] read failed: {exc}")
+        return []
 
 # =========================================================
 # GET LOCATION COORDINATES (Nominatim / OpenStreetMap)

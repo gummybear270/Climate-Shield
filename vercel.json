@@ -1,0 +1,8 @@
+{
+  "builds": [
+    { "src": "backend/alertsystem.py", "use": "@vercel/python" }
+  ],
+  "routes": [
+    { "src": "/(.*)", "dest": "backend/alertsystem.py" }
+  ]
+}

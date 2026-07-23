@@ -1,4 +1,4 @@
-# 🌍 Climate Shield
+# 🌍 Stormline
 
 AI-driven real-time climate risk analysis platform for detecting flood and heatwave threats using live weather intelligence.
 
@@ -17,7 +17,7 @@ AI-driven real-time climate risk analysis platform for detecting flood and heatw
 
 # 📌 Overview
 
-Climate Shield is a lightweight climate intelligence platform that combines:
+Stormline is a lightweight climate intelligence platform that combines:
 
 - 🌦 Real-time weather monitoring
 - ⚠ Flood and heatwave risk analysis
@@ -45,7 +45,7 @@ and instantly receive:
 
 ## 🌦 Real-Time Weather Monitoring
 
-Climate Shield fetches live weather data using the OpenWeatherMap API and displays:
+Stormline fetches live weather data using the OpenWeatherMap API and displays:
 
 - Temperature
 - Humidity
@@ -85,9 +85,15 @@ The platform automatically generates alerts such as:
 
 ---
 
-## 🤖 ClimateBot AI Assistant
+## 🎒 Emergency Kit Checklist
 
-Climate Shield includes an integrated AI chatbot that provides:
+A categorised preparedness checklist covering Water & Food, Health & Safety, Documents & Money, Tools & Power, and Communication. Checkbox state is persisted in localStorage — nothing is sent to any server. Accessible at `/EmergencyKit/kit.html`.
+
+---
+
+## 🤖 StormlineBot AI Assistant
+
+Stormline includes an integrated AI chatbot that provides:
 
 - Flood awareness
 - Heatwave precautions
@@ -336,6 +342,31 @@ python -m http.server 8000
 
 ---
 
+## Recent Alerts
+
+### GET `/recent-alerts`
+
+Returns the last 25 searched locations (most recent first) as a JSON array. Each entry contains `city`, `state`, `country`, `latitude`, `longitude`, `max_risk`, `risk_level`, and `searched_at` (UTC ISO timestamp). Fails safely to `[]` on any error. No personal data is stored.
+
+### Response
+
+```json
+[
+  {
+    "city": "Mumbai",
+    "state": "Maharashtra",
+    "country": "India",
+    "latitude": 19.076,
+    "longitude": 72.877,
+    "max_risk": 0.312,
+    "risk_level": "moderate",
+    "searched_at": "2026-07-22T07:14:03.421Z"
+  }
+]
+```
+
+---
+
 ## Chatbot API
 
 ### POST `/chatbot`
@@ -395,11 +426,24 @@ Add the following environment variable in the Render dashboard:
 # 📈 Future Improvements
 
 - 🌧 Rain prediction forecasting
-- 📍 Interactive GIS climate maps
 - 📲 SMS / Email emergency alerts
 - 🛰 Satellite weather integration
 - 🧠 Machine learning risk prediction
 - 🌎 Multi-language support
+
+---
+
+# 🔐 Data & Privacy
+
+Climate Shield is designed to be transparent about what data it uses and stores.
+
+| Data | What happens |
+|---|---|
+| Weather data | Fetched live from OpenWeatherMap API on each request. Not stored. |
+| Risk scores | Calculated locally on the server using the formulas in `alertsystem.py`. Not stored. |
+| Recent searches | Last 25 searched locations saved to `backend/data/recent_alerts.json` (city, state, country, lat/lon, risk level, timestamp). No personal data, no user identity. |
+| Emergency Kit | Checklist state stored in your browser's `localStorage` only. Nothing is sent to the server. |
+| ClimateBot | Rule-based keyword matching. Not a live AI model. No conversation is stored. |
 
 ---
 

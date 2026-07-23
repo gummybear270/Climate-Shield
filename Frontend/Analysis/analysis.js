@@ -245,6 +245,16 @@ async function getWeatherData() {
       saveRecentSearch(city, state, country);
     }
 
+    // Populate fetched_at timestamp in transparency panel
+    const fetchedAtEl = document.getElementById("fetched-at-display");
+    if (fetchedAtEl && data.fetched_at) {
+      try {
+        fetchedAtEl.textContent = new Date(data.fetched_at).toLocaleString();
+      } catch (_) {
+        fetchedAtEl.textContent = data.fetched_at;
+      }
+    }
+
     // Update active report in window context
     window.activeClimateReport = data;
 
